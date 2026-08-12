@@ -1,10 +1,12 @@
 from dotenv import load_dotenv
 import os
-from google import genai
+from groq import Groq
 import streamlit as st
-from google.genai import types
+
+
 load_dotenv()
-api_key=os.getenv("GEMINI_API_KEY")
+api_key=os.getenv("GROQ_API_KEY")
+
 system_instruction="""
 You are a helpful chatbot.
 
@@ -20,10 +22,29 @@ You do not have access to real-time information such as:
 If the user asks for real-time information, clearly tell them
 that you cannot access live data.
 """
-client=genai.Client(api_key=api_key)
+client=Groq(api_key=api_key)
 
 st.title("CHATBOT")
+if st.button("New chat"):
+    st.session_state.messages=[]
+    st.rerun()
+st.sidebar.title("Settings")
 
+temperature=st.sidebar.slider(
+    "Temperature",
+    min_value=0.0,
+    max_value=1.0,
+    value=0.7,
+    step=0.1
+)
+
+max_tokens=st.sidebar.slider(
+    "Max Output Tokens",
+    min_value=100,
+    max_value=1000,
+    value=500,
+    step=100
+)
 if "messages" not in st.session_state:
     st.session_state.messages=[]
 
@@ -47,41 +68,30 @@ if user_prompt:
         "content":user_prompt
     })
 
-    #convert stored message to gemini format 
-    contents=[]
-    for message in st.session_state.messages:
-        role = "user" if message["role"]=="user" else "model"
-
-        contents.append(
-            types.Content(
-                role=role,
-                parts=[
-                types.Part.from_text(
-                    text=message["content"]
-                    )
-                ]
-            )
-        )
 
     with st.chat_message("assistant"):
-        response=client.models.generate_content_stream(
-                model="gemini-3.6-flash",
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=system_instruction,
-                    temperature=0.7,
-                    max_output_tokens=500
-                )
-            )
+        response=client.chat.completions.create(
+            model="llama-3.1-8b-instant",
+            messages=[
+                {
+                    "role":"system",
+                    "content":system_instruction
+                },
+                *st.session_state.messages
+            ],
+            temperature=temperature,
+            max_tokens=max_tokens,
+            stream=True
+        )
         
         answer=""
         placeholder=st.empty()
 
         for chunk in response:
-            if isinstance(chunk,tuple):
-                chunk=chunk[0]
-            if chunk.text:
-                answer+=chunk.text
+            text=chunk.choices[0].delta.content
+
+            if text:
+                answer += text
                 placeholder.markdown(answer)
 
     st.session_state.messages.append({
