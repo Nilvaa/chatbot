@@ -7,7 +7,7 @@ class Chatbot:
             api_key=Config.GROQ_API_KEY
         )
 
-    def generate_response(self,messages):
+    def generate_response(self,messages,temperature,max_tokens):
         try:
             response=self.client.chat.completions.create(
                         model=Config.MODEL,
@@ -18,8 +18,8 @@ class Chatbot:
                             },
                             *messages
                         ],
-                        temperature=Config.TEMPERATURE,
-                        max_tokens=Config.MAX_TOKENS,
+                        temperature=temperature,
+                        max_tokens=max_tokens,
                         stream=True
                     )
             return response
