@@ -5,14 +5,17 @@ class Chatbot:
     def __init__(self):
         self.model="llama3.1:8b"
 
-    def generate_response(self,messages,temperature,max_tokens):
+    def generate_response(self,messages,temperature,max_tokens,personality):
         try:
+            system_prompt=(Config.SYSTEM_INSTRUCTIONS
+                           +"\n\n"
+                           +Config.PERSONALITIES.get(personality,""))
             response=ollama.chat(
                         model=self.model,
                         messages=[
                             {
                                 "role":"system",
-                                "content":Config.SYSTEM_INSTRUCTIONS
+                                "content":system_prompt
                             },
                             *messages
                         ],

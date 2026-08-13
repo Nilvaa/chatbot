@@ -58,6 +58,18 @@ with st.sidebar:
     step=100
     )
 
+    st.divider()
+    st.subheader("Personality")
+    personality=st.selectbox(
+        "Choose personality",[
+            "Default",
+            "Friendly",
+            "Professional",
+            "Teacher",
+            "Consise"
+        ]
+    )
+
 if "chatbot" not in st.session_state:
     st.session_state.chatbot=Chatbot()
 
@@ -107,7 +119,8 @@ if user_prompt:
             response=st.session_state.chatbot.generate_response(
                 st.session_state.messages,
                 temperature,
-                max_tokens
+                max_tokens,
+                personality
             )
 
             if response is None:
