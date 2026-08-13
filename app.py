@@ -24,7 +24,7 @@ st.markdown(
     """
     <div class="app-header">
         <div class="main-title">AI Chatbot</div>
-        <div class="subtitle">Powered by Groq • Llama 3.1 8B Instant</div>
+        <div class="subtitle">Powered by Ollama • Llama 3.1 8B</div>
     </div>
     """,
     unsafe_allow_html=True
@@ -40,7 +40,7 @@ with st.sidebar:
 
     st.divider()
     st.subheader("Model")
-    st.write("Llama 3.1 8B Instant")
+    st.write("Llama 3.1 8B")
 
     temperature=st.sidebar.slider(
     "Temperature",
@@ -118,10 +118,10 @@ if user_prompt:
                 placeholder=st.empty()
 
                 for chunk in response:
-                    text=chunk.choices[0].delta.content
+                    text=chunk["message"]["content"]
 
                     if text:
-                        answer += text
+                        answer+=text
                         placeholder.markdown(answer)
 
         st.session_state.messages.append({
